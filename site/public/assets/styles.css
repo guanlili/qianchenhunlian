@@ -295,7 +295,8 @@ a:hover {
 
 .hero h1 {
   margin-top: 20px;
-  font-size: clamp(28px, 8.4vw, 58px);
+  /* 下限 27px: 320px 宽的窄屏上第二行 (10 个字) 刚好放得下, 不会掉一个字下来 */
+  font-size: clamp(27px, 8.4vw, 58px);
   font-weight: 700;
   line-height: 1.24;
   letter-spacing: 0.01em;
@@ -353,10 +354,15 @@ a:hover {
   font-weight: 700;
 }
 
+/* 小程序码是白底 JPG, 用白色圆角底板承托, 避免在暖白色卡片上露出一圈方形色差 */
 .qr-card img {
-  width: 220px;
-  height: 220px;
+  width: 236px;
+  max-width: 100%;
+  height: auto;
   margin: 18px auto 0;
+  padding: 8px;
+  border-radius: 18px;
+  background: #fff;
 }
 
 .qr-card p {
