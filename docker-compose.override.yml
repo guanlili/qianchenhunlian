@@ -74,6 +74,14 @@ services:
     # 关掉 base 里的 nginx healthcheck，避免长时间显示 unhealthy 误报
     healthcheck: !reset null
 
+  site:
+    restart: "no"
+    ports:
+      - "0.0.0.0:8090:80"         # 官网落地页预览 http://localhost:8090
+    volumes:
+      # 挂整个 web 根目录: 改 HTML/CSS 刷新即见 (单文件挂载在编辑器换 inode 后会失效)
+      - ./site/public:/usr/share/nginx/html:ro
+
 volumes:
 
   admin_node_modules:

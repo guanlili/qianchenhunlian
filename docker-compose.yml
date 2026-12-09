@@ -157,3 +157,24 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+
+  site:
+    # 官网落地页 (site/, 纯静态 + nginx)。生产由 1Panel OpenResty 把 www / 裸域 反代到本服务,
+    # 反代切换之前它只在 127.0.0.1 的端口上待命, 对外不可见。
+    # 镜像名给默认值: 服务器 .env 不加新变量也能起
+    image: '${DOCKER_IMAGE_SITE:-qianyuan-site}:${TAG-latest}'
+    restart: always
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+    build:
+      context: ./site
+    healthcheck:
+      # 基础镜像与 admin 相同 (nginx:1), 内置 curl
+      test: ["CMD-SHELL", "curl -sf -o /dev/null http://localhost/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
