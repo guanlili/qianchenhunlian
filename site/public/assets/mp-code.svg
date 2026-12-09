@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-label="小程序码占位图，尚未替换">
+  <title>小程序码占位图</title>
+  <rect x="1" y="1" width="218" height="218" rx="12" fill="#fbf7ee" stroke="#c93434" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="110" y="96" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a82626">小程序码占位图</text>
+  <text x="110" y="128" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" fill="#8d8175">待替换为公众平台下载的正式码</text>
+</svg>
