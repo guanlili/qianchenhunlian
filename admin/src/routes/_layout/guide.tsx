@@ -337,7 +337,7 @@ function GuidePage() {
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <div>
-            网址：<span className="font-mono">dashboard.qianyuan.website</span>
+            网址：<span className="font-mono">admin.qianyuan.website</span>
           </div>
           <div className="text-muted-foreground">
             手机推荐用浏览器 (Safari / Chrome)

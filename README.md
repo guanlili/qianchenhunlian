@@ -169,11 +169,12 @@ docker compose -f docker-compose.yml -f docker-compose.server.yml up -d --build
 ### 服务器前置要求
 
 - Docker + docker compose v2 插件
-- 1Panel 面板，用其 OpenResty 做反代并申请 HTTPS 证书，两条转发规则：
+- 1Panel 面板，用其 OpenResty 做反代并申请 HTTPS 证书，三条转发规则：
   - `api.<域名>` → `http://127.0.0.1:8000`（FastAPI）
-  - `dashboard.<域名>` / `<域名>` / `www.<域名>` → `http://127.0.0.1:5173`（admin 生产构建，nginx 静态站）
+  - `admin.<域名>` / `dashboard.<域名>` → `http://127.0.0.1:5173`（admin 生产构建，nginx 静态站；`dashboard` 是旧入口，保留兼容）
+  - `<域名>` / `www.<域名>` → `http://127.0.0.1:8090`（官网落地页 `site/`，纯静态；旧后台路径会 301 到 `admin.<域名>`）
 - 仓库部署在 `/root/qianchenhunlian`（即 GitHub secrets 里的 `DEPLOY_PATH`）
-- 服务器上已有 `.env`（首次手动放一份；rsync 明确排除 `.env` / `data/`，不会被覆盖或删除），关键项：`ENVIRONMENT=production`、`SECRET_KEY` 重新生成、`FIRST_SUPERUSER_PASSWORD` 强密码、`VITE_API_URL`、`BACKEND_CORS_ORIGINS` 包含 admin 来源域名
+- 服务器上已有 `.env`（首次手动放一份；rsync 明确排除 `.env` / `data/`，不会被覆盖或删除），关键项：`ENVIRONMENT=production`、`SECRET_KEY` 重新生成、`FIRST_SUPERUSER_PASSWORD` 强密码、`VITE_API_URL`、`FRONTEND_HOST`（后台网址，邮件里的链接和 CORS 白名单都取它）、`BACKEND_CORS_ORIGINS` 包含 admin 来源域名
 
 ### GitHub secrets 清单（仓库 Settings → Secrets → Actions）
 
