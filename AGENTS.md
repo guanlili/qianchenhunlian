@@ -8,12 +8,13 @@
 
 ## 项目概览
 
-- **产品**：乾缘婚恋（面向山东地区的相亲小程序 + 后台）
+- **产品**：乾缘婚恋（面向山东地区的相亲小程序 + 后台 + 官网落地页）
 - **架构**：
   - `backend/` — FastAPI + SQLModel + PostgreSQL（生产）/ SQLite（测试）+ Alembic
   - `admin/` — React 19 + Vite + TanStack Router + shadcn/ui + OpenAPI-generated client
   - `miniprogram/` — 微信原生小程序（无 Taro/Uniapp 中间层）
-  - `deploy` — Docker Compose + Traefik；部署走 `scripts/manual-deploy.sh`（GitHub Actions 已停用）
+  - `site/` — 官网落地页（纯静态 HTML/CSS + nginx，零构建零脚本；规范见「Site 特定」，说明见 `site/README.md`）
+  - `deploy` — Docker Compose，生产由 1Panel OpenResty 反代；发布走 `scripts/manual-deploy.sh`（GitHub Actions 已停用）
 
 ## 强制约定（hard rules）
 
@@ -21,8 +22,8 @@
 
 1. **所有代码注释、文案、错误信息用中文**（面向中国用户 + 中国团队）
 2. **禁止密钥入库**：`.env.production`、任何 `secrets`、`API_KEY` 值都不允许出现在 commit 里
-3. **业务改动附测试**：backend PR 必须带 pytest；admin PR 至少验证 tsc + biome + build 通过
-4. **分支与发布流程**：所有变更走 `feat/*`、`fix/*`、`docs/*` 等分支 → 向 `main` 提 PR → **本地全量验证代替 CI**（Actions 已停用，无在线检查），结果写进 PR 描述：backend 过 `ruff check` + `ruff format --check` + `mypy app`（strict）+ pytest 全量；admin 过 biome + `tsc -p tsconfig.build.json` + vitest + build；miniprogram 本地走查受影响页面 → **用 merge commit 方式合并**（`gh pr merge --merge`，禁 rebase/squash）→ **手动部署**：本地跑 `bash scripts/manual-deploy.sh`（归档校验 → PG 备份 → rsync → 服务器 `deploy.sh build`，健康检查失败自动回滚 `:prev`）。合并**不会**自动部署。`main` 禁止直接 push（含管理员）；紧急修复同样走 PR（小步、只含修复），生产问题优先用服务器 `./deploy.sh` 的 `:prev` 镜像回滚而非改代码
+3. **业务改动附测试**：backend PR 必须带 pytest；admin PR 至少验证 tsc + biome + build 通过；site 改动必过 `bash scripts/verify.sh --site`（静态完整性检查）
+4. **分支与发布流程**：所有变更走 `feat/*`、`fix/*`、`docs/*` 等分支 → 向 `main` 提 PR → **本地全量验证代替 CI**（Actions 已停用，无在线检查），结果写进 PR 描述：backend 过 `ruff check` + `ruff format --check` + `mypy app`（strict）+ pytest 全量；admin 过 biome + `tsc -p tsconfig.build.json` + vitest + build；site 过 `verify.sh --site`；miniprogram 本地走查受影响页面 → **用 merge commit 方式合并**（`gh pr merge --merge`，禁 rebase/squash）→ **手动部署**：本地跑 `bash scripts/manual-deploy.sh`（归档校验 → PG 备份 → rsync → 服务器 `deploy.sh build`，健康检查失败自动回滚 `:prev`）。合并**不会**自动部署。`main` 禁止直接 push（含管理员）；紧急修复同样走 PR（小步、只含修复），生产问题优先用服务器 `./deploy.sh` 的 `:prev` 镜像回滚而非改代码
 
 ### Backend 特定
 
@@ -44,6 +45,14 @@
 3. **鉴权守卫**：路由必须走 `_layout.beforeLoad`，不能只判 `localStorage.getItem("access_token")` 存在性
 4. **shadcn/ui 组件**：优先用 `@/components/ui/*`，禁止直接引 Radix / 手写 primitive
 5. **状态管理**：TanStack Query for server state，React Context / useState for local，**禁用** Redux / Zustand（约定单一栈）
+
+### Site 特定（官网落地页）
+
+1. **纯静态零依赖**：不引入构建工具、前端框架和任何 JavaScript；**禁止**内联 `style` 与 `<script>`——nginx 的 CSP 按此收到最严，出现即线上失效（交互用 CSS：锚点、`<details>`）
+2. **文案口径**：只写小程序**已上线**的功能，并与小程序内《用户协议》《隐私政策》同一口径（平台做线上展示、建档与门店对接；线下实名认证由入驻门店完成；资料公开标示「已认证 / 未认证」）；不用绝对化用语、不承诺结果、不标价格
+3. **资源版本号**：`site/public/assets/` 的引用统一带 `?v=`（nginx 长缓存 30 天），改内容必须全站同步换版本号
+4. **后台深链兼容**：新增 `admin/src/routes` 路由时同步 `site/nginx.conf` 的 301 规则——`www` 让给官网后，后台路径靠它跳到 `admin.qianyuan.website`，漏了旧书签和重置密码链接会落到落地页（`tests/site/test_static.py` 会报）
+5. **基础镜像固定 `nginx:1`**：与 admin 相同，生产服务器拉不动 Docker Hub，换基础镜像会让部署卡在拉取
 
 ### Miniprogram 特定
 
@@ -75,6 +84,10 @@ admin/src/
 miniprogram/
   pages/{feature}/ # 每页一个目录 (js/wxml/wxss/json 四件套)
   utils/           # 纯函数 + 请求封装
+site/
+  public/          # web 根目录 (首页 / legal/ 协议页 / 404 / robots / sitemap / assets)
+  nginx.conf       # 站点 nginx 配置 (CSP、缓存、旧后台深链 301 规则)
+  Dockerfile       # FROM nginx:1, 无构建步骤
 ```
 
 ## 上线前 checklist（PR 描述必须涵盖）
@@ -86,6 +99,7 @@ miniprogram/
 - [ ] 涉及数据库结构：附 Alembic migration，能 `upgrade head` + `downgrade -1`
 - [ ] 涉及前端路由/鉴权：admin 本地登录跑通，检查 Network 面板无 4xx
 - [ ] 涉及地域/限流/内容审核：明确写出灰度计划（能否分阶段回滚）
+- [ ] 涉及官网（`site/`）：`verify.sh --site` 通过；手机 360/375/414px 与桌面走查无横向滚动；`docker compose up -d --build site` 后 8090 可访问
 
 ## 已知踩坑集锦（AI reviewer 请重点关注这些历史高发问题）
 
@@ -96,6 +110,7 @@ miniprogram/
 5. **rowcount type 检查**：SQLAlchemy `result.rowcount` 是 `Any`, mypy strict 下要 `# type: ignore[attr-defined]`
 6. **N+1 隐患**：`.get()` 循环里查表、`for` 里 `session.exec()` 都要警惕
 7. **异步任务不 await**：`fire-and-forget` 是有意为之的话请写注释解释
+8. **主域名深链**：`www` 让给官网后，后台路径靠 `site/nginx.conf` 的 301 规则跳转；新增后台路由不同步规则，旧书签和已发出的重置密码链接会落到落地页而不是后台
 
 ## 反面示例（PR 里出现即拒）
 
