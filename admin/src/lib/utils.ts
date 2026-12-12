@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-// 后端文件服务的 origin (admin 与 backend 不同源: dashboard.qianyuan.website vs
+// 后端文件服务的 origin (admin 与 backend 不同源: admin.qianyuan.website vs
 // api.qianyuan.website), 用 VITE_API_URL 推导; 兼容带/不带 /api/v1 后缀的配置
 const API_ORIGIN = (import.meta.env.VITE_API_URL || "")
   .replace(/\/api\/v\d+\/?$/, "")

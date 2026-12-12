@@ -8,14 +8,16 @@
 #   - 无外部反代容器；由宿主机 1Panel 的 OpenResty 做反向代理
 #     （历史上曾用 docker-compose.traefik.yml + base 里的 traefik labels 方案，已移除）
 #   - admin 走生产构建(多阶段 node 编译 -> nginx 托管静态 dist), 不跑 Vite dev server
-#   - backend/admin/db 端口只绑 127.0.0.1, 仅本机 OpenResty 可达, 不直接对外
-#     OpenResty 反代: api.qianyuan.website     -> 127.0.0.1:8000
-#                     dashboard/www.qianyuan.website -> 127.0.0.1:5173
+#   - backend/admin/db/site 端口只绑 127.0.0.1, 仅本机 OpenResty 可达, 不直接对外
+#     OpenResty 反代: api.qianyuan.website             -> 127.0.0.1:8000
+#                     admin/dashboard.qianyuan.website -> 127.0.0.1:5173
+#                     www/裸域 qianyuan.website         -> 127.0.0.1:8090 (官网落地页)
 #
 # 前置: .env 需设置
 #   VITE_API_URL  (现阶段 http://api.qianyuan.website; 配好 HTTPS 证书后改 https)
+#   FRONTEND_HOST=https://admin.qianyuan.website  (邮件里的链接和 CORS 白名单都取它)
 #   BACKEND_CORS_ORIGINS 需包含 admin 的来源域名
-#   以及 DOCKER_IMAGE_BACKEND / DOCKER_IMAGE_FRONTEND / DOMAIN / 各 SECRET 等
+#   以及 DOCKER_IMAGE_BACKEND / DOCKER_IMAGE_FRONTEND / DOCKER_IMAGE_SITE / DOMAIN / 各 SECRET 等
 # ============================================================
 services:
 
@@ -38,12 +40,12 @@ services:
   admin:
     restart: always
     ports:
-      - "127.0.0.1:5173:80"        # OpenResty: dashboard/www.qianyuan.website -> 5173
+      - "127.0.0.1:5173:80"        # OpenResty: admin/dashboard.qianyuan.website -> 5173
 
   site:
     restart: always
     ports:
-      # 官网落地页。切换时在 OpenResty 里把 www / 裸域 的反代目标从 5173 改到这里 (见 issue #168)
+      # 官网落地页。OpenResty 把 www / 裸域 指到这里; 旧后台路径由站点 nginx 301 到 admin.
       - "127.0.0.1:8090:80"
 
 # 卷名固定 (不随 compose 项目前缀漂移), scripts-server/uploads-backup.sh 按名挂载备份
