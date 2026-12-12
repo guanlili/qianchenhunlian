@@ -799,10 +799,12 @@ a:hover {
   color: var(--ink-2);
 }
 
+/* 版权与备案信息整体居中: 备案号按备案要求标在首页底部居中位置 */
 .site-footer .fine {
   padding-top: 20px;
   border-top: 1px solid var(--line);
   line-height: 2;
+  text-align: center;
 }
 
 .site-footer .fine a {

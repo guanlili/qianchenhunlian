@@ -254,3 +254,16 @@ def test_site_pages_do_not_share_a_path_with_admin_routes(
         if page.url.strip("/").split("/")[0] in covered
     ]
     assert not clash, f"这些站内页面会被 301 规则抢走: {clash}"
+
+
+def test_no_placeholder_left() -> None:
+    """占位素材 (小程序码、备案号等) 必须在上线前换掉, 这里兜底, 防止带占位符的页面被部署出去。"""
+    markers = ("待补", "待替换", "占位")
+    left = [
+        f"{path.relative_to(PUBLIC)}: {marker}"
+        for path in sorted(PUBLIC.rglob("*"))
+        if path.is_file() and path.suffix in {".html", ".css", ".svg", ".txt", ".xml"}
+        for marker in markers
+        if marker in path.read_text(encoding="utf-8")
+    ]
+    assert not left, "\n".join(left)
