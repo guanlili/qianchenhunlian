@@ -1,6 +1,6 @@
 # 乾缘婚恋（monorepo）
 
-小程序 + 后端 + 后台管理 + 数据库，全部在一个仓库。
+小程序 + 后端 + 后台管理 + 官网落地页 + 数据库，全部在一个仓库。
 
 ```
 qianchenhunlian/
@@ -15,6 +15,10 @@ qianchenhunlian/
 ├── admin/                       React 19 + Vite + TanStack + shadcn/ui (后台管理 Web)
 │   ├── src/
 │   └── package.json
+├── site/                        官网落地页 (纯静态 HTML/CSS + nginx, 零构建零依赖, 说明见 site/README.md)
+│   ├── public/                     web 根目录 (首页 / 协议页 / 404 / robots / sitemap)
+│   ├── nginx.conf                  站点 nginx 配置 (含旧后台深链 301 规则)
+│   └── Dockerfile
 ├── data/                        持久化数据 (gitignored, 整目录可 tar 迁移)
 │   ├── postgres/                  PG 数据
 │   └── uploads/                   FastAPI 自托管的用户上传图片

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="乾缘婚恋标识">
+  <title>乾缘婚恋</title>
+  <rect width="64" height="64" rx="14" fill="#c93434"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#ffffff" stroke-opacity="0.45"/>
+  <text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-family="'Songti SC','STSong','SimSun','Noto Serif CJK SC','PingFang SC','Microsoft YaHei',serif" font-size="32" font-weight="700" fill="#ffffff">缘</text>
+</svg>

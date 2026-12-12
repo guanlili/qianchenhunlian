@@ -13,12 +13,16 @@ DC="docker compose -f docker-compose.yml -f docker-compose.server.yml"
 # 从 .env 取镜像名（回滚打标签用）
 BACKEND_IMG=$(grep -E '^DOCKER_IMAGE_BACKEND=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
 ADMIN_IMG=$(grep -E '^DOCKER_IMAGE_FRONTEND=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
+SITE_IMG=$(grep -E '^DOCKER_IMAGE_SITE=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
 BACKEND_IMG=${BACKEND_IMG:-qianyuan-backend}
 ADMIN_IMG=${ADMIN_IMG:-qianyuan-admin}
+SITE_IMG=${SITE_IMG:-qianyuan-site}
+# 存档 / 回滚都按这三个镜像走（默认值须与 docker-compose.yml 里的保持一致）
+IMAGES=("$BACKEND_IMG" "$ADMIN_IMG" "$SITE_IMG")
 
 if [ "${1:-}" = "build" ]; then
   # 1) 存档当前镜像为 :prev（失败回滚用；首次无 :latest 则跳过）
-  for img in "$BACKEND_IMG" "$ADMIN_IMG"; do
+  for img in "${IMAGES[@]}"; do
     if docker image inspect "$img:latest" >/dev/null 2>&1; then
       docker tag "$img:latest" "$img:prev"
     fi
@@ -42,7 +46,7 @@ if [ "${1:-}" = "build" ]; then
   if [ "$healthy" != yes ]; then
     echo "✗ backend 60s 内未就绪，回滚到上一版本..."
     rolled=false
-    for img in "$BACKEND_IMG" "$ADMIN_IMG"; do
+    for img in "${IMAGES[@]}"; do
       if docker image inspect "$img:prev" >/dev/null 2>&1; then
         docker tag "$img:prev" "$img:latest"
         rolled=true

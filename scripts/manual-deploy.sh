@@ -13,7 +13,8 @@ REMOTE_CMD="ssh -o BatchMode=yes $HOST"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 git archive HEAD | tar -x -C "$TMP"
-for f in deploy.sh admin/Dockerfile backend/Dockerfile miniprogram/app.json \
+for f in deploy.sh admin/Dockerfile backend/Dockerfile site/Dockerfile site/nginx.conf \
+         site/public/index.html miniprogram/app.json \
          scripts-server/backup.sh docker-compose.yml; do
   [ -e "$TMP/$f" ] || { echo "✗ 归档缺失 $f, 中止 (工作区状态异常?)"; exit 1; }
 done
@@ -60,4 +61,6 @@ if [ "$HEALTHY" != "ok" ]; then
     exit 1
   fi
 fi
+# 两个 nginx 静态站的存活探测; site 起在 8090, 对外是否可见取决于 OpenResty 的反代指向
 $REMOTE_CMD "curl -sf -o /dev/null -w 'admin %{http_code}\n' http://127.0.0.1:5173/" || true
+$REMOTE_CMD "curl -sf -o /dev/null -w 'site %{http_code}\n' http://127.0.0.1:8090/" || true
