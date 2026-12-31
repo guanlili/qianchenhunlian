@@ -23,7 +23,8 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 PUBLIC = REPO / "site" / "public"
 ORIGIN = "https://www.qianyuan.website"
-ADMIN_ORIGIN = "https://admin.qianyuan.website"
+# 后台域名: nginx 的旧后台深链 301 目标与页面里的「工作人员入口」都必须是它
+ADMIN_ORIGIN = "https://dashboard.qianyuan.website"
 # 不给搜索引擎看的页面: 不要求 description 和 canonical
 NOINDEX_PAGES = {"404.html"}
 # 后台文件路由里不构成一级路径的文件
@@ -267,3 +268,20 @@ def test_no_placeholder_left() -> None:
         if marker in path.read_text(encoding="utf-8")
     ]
     assert not left, "\n".join(left)
+
+
+def test_admin_links_match_nginx_redirect_target(pages: dict[Path, Page]) -> None:
+    """页面里指向后台的链接, 必须和 nginx 旧后台深链的 301 目标是同一个域名。
+
+    换后台域名时容易只改一处 (比如只改了 nginx 没改页脚), 这里把两边钉在一起。
+    """
+    stray = [
+        f"{page.url} → {ref}"
+        for page in pages.values()
+        for ref in page.refs
+        if ref.startswith("https://")
+        and ".qianyuan.website" in ref
+        and not ref.startswith(ORIGIN)
+        and not ref.startswith(ADMIN_ORIGIN)
+    ]
+    assert not stray, f"这些链接指向了别的子域, 而后台域名是 {ADMIN_ORIGIN}: {stray}"
