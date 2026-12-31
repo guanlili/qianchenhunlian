@@ -31,8 +31,12 @@ bash scripts/verify.sh --site
 - **`public/assets/` 下的资源用 `?v=版本号` 引用，全站同一个版本号**（nginx 长缓存 30 天）。
   改了 assets 里任何文件，把所有页面里的版本号一起换掉。
 - **新增后台路由要同步 `nginx.conf` 的 301 规则**。`www` 让给官网后，后台的一级路径
-  （`/login`、`/reset-password`、`/stores` 等）靠这条规则跳到 `admin.qianyuan.website`，
+  （`/login`、`/reset-password`、`/stores` 等）靠这条规则跳到后台域名 `dashboard.qianyuan.website`，
   否则已发出的重置密码链接和门店书签会落到落地页。
+- **换后台域名要一次改全**。以后要启用别的后台域名（比如 `admin.qianyuan.website`），需同时改
+  `nginx.conf` 的 301 目标、首页与协议页页脚的「工作人员入口」、404 页的后台按钮，以及
+  `tests/site/test_static.py` 的 `ADMIN_ORIGIN`；漏改任何一处，
+  `test_admin_links_match_nginx_redirect_target` 会报错。
 - 站内页面的一级路径不能和被 301 的后台路径同名，否则会被规则抢走。
 
 ## 文案口径
