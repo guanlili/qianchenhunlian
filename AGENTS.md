@@ -51,7 +51,7 @@
 1. **纯静态零依赖**：不引入构建工具、前端框架和任何 JavaScript；**禁止**内联 `style` 与 `<script>`——nginx 的 CSP 按此收到最严，出现即线上失效（交互用 CSS：锚点、`<details>`）
 2. **文案口径**：只写小程序**已上线**的功能，并与小程序内《用户协议》《隐私政策》同一口径（平台做线上展示、建档与门店对接；线下实名认证由入驻门店完成；资料公开标示「已认证 / 未认证」）；不用绝对化用语、不承诺结果、不标价格
 3. **资源版本号**：`site/public/assets/` 的引用统一带 `?v=`（nginx 长缓存 30 天），改内容必须全站同步换版本号
-4. **后台深链兼容**：新增 `admin/src/routes` 路由时同步 `site/nginx.conf` 的 301 规则——`www` 让给官网后，后台路径靠它跳到 `admin.qianyuan.website`，漏了旧书签和重置密码链接会落到落地页（`tests/site/test_static.py` 会报）
+4. **后台深链兼容**：新增 `admin/src/routes` 路由时同步 `site/nginx.conf` 的 301 规则——`www` 让给官网后，后台路径靠它跳到后台域名（现为 `dashboard.qianyuan.website`），漏了旧书签和重置密码链接会落到落地页。换后台域名要一次改全：nginx 的 301 目标、首页与协议页页脚的「工作人员入口」、404 页的后台按钮、`tests/site/test_static.py` 的 `ADMIN_ORIGIN`（两边不一致测试会报）
 5. **基础镜像固定 `nginx:1`**：与 admin 相同，生产服务器拉不动 Docker Hub，换基础镜像会让部署卡在拉取
 
 ### Miniprogram 特定
